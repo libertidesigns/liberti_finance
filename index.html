@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Finance</title>
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finance">
+<meta name="theme-color" content="#0B0B0D">
+<link rel="apple-touch-icon" href="icons/icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0B0B0D;--s1:#151518;--s2:#1F2024;--brd:#2A2A30;--ivory:#E6E6E8;--dim:#A1A1AA;--gold:#D4A843;--green:#22C55E;--red:#E53935;--blue:#2563EB;--nav:64px}
+html,body,#root{height:100%;overflow:hidden}
+body{background:var(--bg);font-family:'Montserrat',sans-serif;color:var(--ivory);overscroll-behavior:none}
+input,select,textarea{-webkit-appearance:none;font-family:'Montserrat',sans-serif;background:var(--s2);border:1px solid var(--brd);color:var(--ivory);border-radius:10px;padding:10px 13px;font-size:14px;width:100%;outline:none;transition:border-color .15s}
+input:focus,select:focus{border-color:var(--gold)}
+input::placeholder{color:#444}
+select option{background:var(--s1)}
+input[type=date]{color-scheme:dark}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.6);cursor:pointer}
+::-webkit-scrollbar{width:2px;height:2px}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:2px}
+.teko{font-family:'Teko',sans-serif}
+.mont{font-family:'Montserrat',sans-serif}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pinPop{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes progFill{from{width:0}to{width:var(--w)}}
+.anim-fade{animation:fadeIn .25s ease both}
+.anim-up{animation:slideUp .3s ease both}
+.spin{animation:spin .8s linear infinite}
+/* sections scroll-snap */
+.sections-wrap{display:flex;width:100%;height:calc(100% - var(--nav));overflow-x:scroll;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sections-wrap::-webkit-scrollbar{display:none}
+.section{flex-shrink:0;width:100vw;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;padding:20px 16px 32px;padding-bottom:max(32px,env(safe-area-inset-bottom))}
+/* cards */
+.card{background:var(--s1);border:1px solid var(--brd);border-radius:16px;padding:16px}
+.card-sm{background:var(--s1);border:1px solid var(--brd);border-radius:12px;padding:12px}
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:10px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;transition:opacity .15s,transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#0B0B0D}
+.btn-outline{background:transparent;border:1px solid var(--brd);color:var(--ivory)}
+.btn-ghost{background:var(--s2);color:var(--ivory)}
+.btn-danger{background:rgba(229,57,53,.15);color:var(--red);border:1px solid rgba(229,57,53,.3)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+/* bottom nav */
+.nav-bar{position:fixed;bottom:0;left:0;right:0;height:var(--nav);background:rgba(11,11,13,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--brd);display:flex;align-items:stretch;padding-bottom:env(safe-area-inset-bottom);z-index:100}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:transparent;color:var(--dim);transition:color .15s;padding:6px 0;font-family:'Montserrat',sans-serif;font-size:10px;font-weight:500;letter-spacing:.04em}
+.nav-item.active{color:var(--gold)}
+/* modal overlay */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--s1);border-radius:20px 20px 0 0;border-top:1px solid var(--brd);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;padding:8px 20px 32px;padding-bottom:max(32px,env(safe-area-inset-bottom));animation:slideUp .25s ease}
+.modal-handle{width:40px;height:3px;background:var(--brd);border-radius:2px;margin:8px auto 20px}
+/* tx list */
+.tx-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--brd)}
+.tx-row:last-child{border-bottom:none}
+.tx-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+/* progress bar */
+.prog-track{height:6px;background:var(--s2);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .6s ease}
+/* numpad */
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.numpad-key{background:var(--s2);border:1px solid var(--brd);border-radius:12px;padding:16px;font-size:22px;font-family:'Teko',sans-serif;font-weight:500;color:var(--ivory);cursor:pointer;transition:background .1s;border:none}
+.numpad-key:active{background:var(--brd)}
+/* pin dots */
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold);transition:background .15s,transform .1s}
+.pin-dot.filled{background:var(--gold);transform:scale(1.1);animation:pinPop .2s ease}
+/* chip */
+.chip{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;border:1px solid var(--brd);background:var(--s2);color:var(--dim)}
+.chip.active{border-color:var(--gold);color:var(--gold);background:rgba(212,168,67,.1)}
+/* amount display */
+.amt-display{font-family:'Teko',sans-serif;font-size:52px;font-weight:600;text-align:center;letter-spacing:-1px;min-height:66px;line-height:1}
+/* section header */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+/* stat row */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* goal card */
+.goal-card{background:var(--s1);border:1px solid var(--brd);border-radius:16px;padding:16px;position:relative}
+/* empty state */
+.empty{text-align:center;padding:48px 20px;color:var(--dim);font-size:13px}
+/* month nav */
+.month-nav{display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:10px;padding:6px 12px;margin-bottom:20px}
+/* tag */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600}
+/* input group */
+.inp-label{font-size:12px;color:var(--dim);margin-bottom:5px;font-weight:500;letter-spacing:.03em}
+.inp-group{margin-bottom:14px}
+/* scrollable row */
+.scroll-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.scroll-row::-webkit-scrollbar{display:none}
+/* switch */
+.sw-track{width:42px;height:24px;border-radius:12px;background:var(--brd);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.sw-track.on{background:var(--gold)}
+.sw-thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw-track.on .sw-thumb{transform:translateX(18px)}
+/* separator */
+.sep{height:1px;background:var(--brd);margin:16px 0}
+/* loading */
+.loading-ring{width:32px;height:32px;border:2px solid var(--brd);border-top-color:var(--gold);border-radius:50%}
+/* toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--s2);border:1px solid var(--brd);border-radius:10px;padding:10px 18px;font-size:13px;z-index:500;pointer-events:none;animation:fadeIn .2s ease;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback,useMemo,useReducer} = React;
+
+// ── Constants ────────────────────────────────────────────────
+const API_KEY = 'fin_api_url';
+const PIN_KEY  = 'fin_pin';
+const MONTHS_CS = ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
+const CAT_EMOJI = {briefcase:'💼','shopping-cart':'🛒',star:'⭐',utensils:'🍽','trending-up':'📈',home:'🏠',car:'🚗',heart:'❤️',wallet:'💰',tag:'🏷️',bank:'🏦','piggy-bank':'🐷',banknotes:'💵',target:'🎯',flag:'🚩'};
+
+// ── Utils ─────────────────────────────────────────────────────
+const fmtCZK = n => {
+  const abs = Math.abs(Number(n));
+  const s = abs >= 1000 ? Math.round(abs).toLocaleString('cs-CZ') : Number(abs).toFixed(0);
+  return (Number(n) < 0 ? '−' : '') + s + ' Kč';
+};
+const uid = () => Math.random().toString(36).slice(2,12) + Date.now().toString(36);
+const today = () => new Date().toISOString().split('T')[0];
+const nowMonth = () => ({ month: new Date().getMonth()+1, year: new Date().getFullYear() });
+const fmtDate = d => { if(!d) return ''; const dt = new Date(d); return dt.toLocaleDateString('cs-CZ',{day:'numeric',month:'short'}); };
+const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v));
+
+// ── API ───────────────────────────────────────────────────────
+const getApiUrl = () => localStorage.getItem(API_KEY);
+
+async function apiGet(params={}) {
+  const url = new URL(getApiUrl());
+  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k,v));
+  const r = await fetch(url.toString());
+  return r.json();
+}
+
+async function apiPost(body) {
+  const r = await fetch(getApiUrl(), {method:'POST', body:JSON.stringify(body)});
+  return r.json();
+}
+
+// ── Icons (SVG) ───────────────────────────────────────────────
+const ICONS = {
+  home: 'M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z M9 21V12h6v9',
+  list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  pie: 'M21.21 15.89A10 10 0 118 2.83M22 12A10 10 0 0012 2v10z',
+  target: 'M12 22a10 10 0 110-20 10 10 0 010 20zm0-6a4 4 0 110-8 4 4 0 010 8zm0-2a2 2 0 100-4 2 2 0 000 4z',
+  sliders: 'M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6',
+  settings: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  x: 'M18 6L6 18M6 6l12 12',
+  check: 'M20 6L9 17l-5-5',
+  'arrow-up': 'M12 19V5m-7 7l7-7 7 7',
+  'arrow-down': 'M12 5v14m7-7l-7 7-7-7',
+  'chevron-left': 'M15 18l-6-6 6-6',
+  'chevron-right': 'M9 18l6-6-6-6',
+  'chevron-down': 'M6 9l6 6 6-6',
+  trash: 'M3 6h18m-2 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2',
+  edit: 'M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z',
+  'credit-card': 'M1 4h22v16H1z M1 10h22',
+  wallet: 'M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-2M15 12h6M15 12a3 3 0 106 0',
+  eye: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 9a3 3 0 100 6 3 3 0 000-6z',
+  'eye-off': 'M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22',
+  repeat: 'M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4m14 0v2a4 4 0 01-4 4H3',
+  'bar-chart': 'M12 20V10M18 20V4M6 20v-4',
+  info: 'M12 22a10 10 0 110-20 10 10 0 010 20zm0-7v-4m0-1h.01',
+  lock: 'M19 11H5a2 2 0 00-2 2v7a2 2 0 002 2h14a2 2 0 002-2v-7a2 2 0 00-2-2zM7 11V7a5 5 0 0110 0v4',
+};
+
+function Ico({n,sz=20,c='currentColor',stroke=2}) {
+  const d = ICONS[n];
+  if (!d) return <span style={{fontSize:sz*.7,lineHeight:1}}>●</span>;
+  return (
+    <svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
+      {d.split('M').filter(Boolean).map((seg,i) => <path key={i} d={'M'+seg}/>)}
+    </svg>
+  );
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+let _toast = null;
+function showToast(msg, color='var(--ivory)') {
+  if (_toast) clearTimeout(_toast._t);
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.style.color = color;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  _toast = el;
+  el._t = setTimeout(() => { el.remove(); _toast = null; }, 2200);
+}
+
+// ── Spinner ───────────────────────────────────────────────────
+function Spinner({size=32}) {
+  return <div className="loading-ring spin" style={{width:size,height:size}}/>;
+}
+
+// ── Switch ────────────────────────────────────────────────────
+function Switch({on, onChange}) {
+  return (
+    <div className={`sw-track${on?' on':''}`} onClick={() => onChange(!on)}>
+      <div className="sw-thumb"/>
+    </div>
+  );
+}
+
+// ── PIN Screen ────────────────────────────────────────────────
+function PinScreen({onUnlock, isSetup=false, onSetup}) {
+  const [digits, setDigits] = useState([]);
+  const [shake, setShake] = useState(false);
+  const [phase, setPhase] = useState(isSetup ? 'set' : 'enter'); // set|confirm|enter
+  const [first, setFirst] = useState('');
+
+  const handle = d => {
+    if (digits.length >= 6) return;
+    const next = [...digits, d];
+    setDigits(next);
+    if (next.length < 4) return;
+
+    if (phase === 'enter') {
+      const stored = localStorage.getItem(PIN_KEY);
+      if (next.join('') === stored) { onUnlock(); }
+      else {
+        setShake(true);
+        setTimeout(() => { setDigits([]); setShake(false); }, 600);
+      }
+    } else if (phase === 'set' && next.length === 4) {
+      setFirst(next.join(''));
+      setDigits([]);
+      setPhase('confirm');
+    } else if (phase === 'confirm' && next.length === 4) {
+      if (next.join('') === first) {
+        localStorage.setItem(PIN_KEY, next.join(''));
+        onSetup && onSetup(next.join(''));
+      } else {
+        setShake(true);
+        setTimeout(() => { setDigits([]); setFirst(''); setPhase('set'); setShake(false); }, 600);
+        showToast('PIN se neshoduje, zkus znovu', 'var(--red)');
+      }
+    }
+  };
+
+  const del = () => setDigits(d => d.slice(0,-1));
+
+  const label = phase==='set' ? 'Nastavit PIN' : phase==='confirm' ? 'Potvrdit PIN' : 'Zadej PIN';
+
+  return (
+    <div style={{height:'100%',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'32px 24px',gap:32,background:'var(--bg)'}}>
+      <div style={{textAlign:'center'}}>
+        <div className="teko" style={{fontSize:40,fontWeight:700,color:'var(--gold)',letterSpacing:2}}>Finance</div>
+        <div style={{fontSize:13,color:'var(--dim)',marginTop:4}}>{label}</div>
+      </div>
+      <div style={{display:'flex',gap:16,animation:shake?'shake .4s ease':'none'}}>
+        {[0,1,2,3].map(i => <div key={i} className={`pin-dot${digits.length>i?' filled':''}`}/>)}
+      </div>
+      <div className="numpad" style={{width:'100%',maxWidth:300}}>
+        {[1,2,3,4,5,6,7,8,9].map(n => (
+          <button key={n} className="numpad-key" onClick={()=>handle(String(n))}>{n}</button>
+        ))}
+        <div/>
+        <button className="numpad-key" onClick={()=>handle('0')}>0</button>
+        <button className="numpad-key" onClick={del} style={{fontSize:16}}>⌫</button>
+      </div>
+    </div>
+  );
+}
+
+// ── Setup Screen ──────────────────────────────────────────────
+function SetupScreen({onComplete}) {
+  const [url, setUrl] = useState('');
+  const [step, setStep] = useState('url'); // url|pin
+
+  const handleUrl = () => {
+    if (!url.includes('script.google.com')) return showToast('Vlož platnou Apps Script URL', 'var(--red)');
+    localStorage.setItem(API_KEY, url.trim());
+    setStep('pin');
+  };
+
+  const handlePin = () => onComplete();
+
+  if (step === 'pin') return <PinScreen isSetup onSetup={handlePin}/>;
+
+  return (
+    <div style={{height:'100%',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'32px 24px',gap:24,background:'var(--bg)'}}>
+      <div style={{textAlign:'center'}}>
+        <div className="teko" style={{fontSize:40,fontWeight:700,color:'var(--gold)',letterSpacing:2}}>Finance</div>
+        <div style={{fontSize:13,color:'var(--dim)',marginTop:4}}>První spuštění</div>
+      </div>
+      <div style={{width:'100%',maxWidth:380}}>
+        <div className="card anim-fade">
+          <div style={{fontWeight:600,marginBottom:4,fontSize:15}}>Napoj Google Sheets</div>
+          <div style={{fontSize:12,color:'var(--dim)',marginBottom:16,lineHeight:1.5}}>
+            Vlož URL z Google Apps Script (Web App deployment). Instrukce najdeš v souboru Code.gs.
+          </div>
+          <div className="inp-group">
+            <div className="inp-label">Apps Script URL</div>
+            <input value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://script.google.com/macros/s/..." style={{fontSize:12}}/>
+          </div>
+          <button className="btn btn-gold" style={{width:'100%'}} onClick={handleUrl}>
+            Pokračovat
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Main App ──────────────────────────────────────────────────
+function App() {
+  const [ready, setReady] = useState(false);
+  const [hasApi, setHasApi] = useState(false);
+  const [hasPin, setHasPin] = useState(false);
+  const [locked, setLocked] = useState(true);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [section, setSection] = useState(0);
+  const [modal, setModal] = useState(null);
+  const scrollRef = useRef(null);
+  const {month:nowM, year:nowY} = nowMonth();
+  const [txMonth, setTxMonth] = useState(nowM);
+  const [txYear, setTxYear] = useState(nowY);
+
+  useEffect(() => {
+    const api = localStorage.getItem(API_KEY);
+    const pin = localStorage.getItem(PIN_KEY);
+    setHasApi(!!api);
+    setHasPin(!!pin);
+    setReady(true);
+  }, []);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const d = await apiGet({action:'getData'});
+      if (d.error) { showToast('Chyba načítání: '+d.error,'var(--red)'); return; }
+      setData(d);
+      // process recurring silently
+      apiPost({action:'processRecurring'}).then(r => {
+        if (r.processed > 0) {
+          loadData();
+          showToast(`${r.processed} opakující se platba přidána`,'var(--gold)');
+        }
+      });
+    } catch(e) { showToast('Nelze spojit s API','var(--red)'); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => {
+    if (!locked && hasApi) loadData();
+  }, [locked, hasApi]);
+
+  // scroll to section
+  useEffect(() => {
+    if (!scrollRef.current) return;
+    const el = scrollRef.current;
+    el.scrollTo({left: section * el.offsetWidth, behavior:'smooth'});
+  }, [section]);
+
+  const openModal = (type, payload=null) => setModal({type, payload});
+  const closeModal = () => setModal(null);
+
+  const refresh = () => loadData();
+
+  const handleUpdate = useCallback(async (action, body) => {
+    const r = await apiPost({action, ...body});
+    if (r.error) { showToast('Chyba: '+r.error,'var(--red)'); return false; }
+    await loadData();
+    return true;
+  }, [loadData]);
+
+  if (!ready) return null;
+  if (!hasApi || !hasPin) return <SetupScreen onComplete={() => { setHasApi(true); setHasPin(true); setLocked(false); }}/>;
+  if (locked) return <PinScreen onUnlock={() => setLocked(false)}/>;
+
+  const NAV_ITEMS = [
+    {icon:'home',label:'Přehled'},
+    {icon:'list',label:'Transakce'},
+    {icon:'sliders',label:'Budgety'},
+    {icon:'target',label:'Cíle'},
+    {icon:'bar-chart',label:'Analýzy'},
+    {icon:'settings',label:'Nastavení'},
+  ];
+
+  return (
+    <div style={{height:'100%',display:'flex',flexDirection:'column',background:'var(--bg)'}}>
+      {loading && !data && (
+        <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <Spinner size={40}/>
+        </div>
+      )}
+      {(!loading || data) && (
+        <div className="sections-wrap" ref={scrollRef}>
+          <div className="section"><Dashboard data={data} month={nowM} year={nowY} onOpen={openModal} loading={loading}/></div>
+          <div className="section"><Transactions data={data} month={txMonth} year={txYear} onMonthChange={(m,y)=>{setTxMonth(m);setTxYear(y);}} onOpen={openModal} loading={loading}/></div>
+          <div className="section"><Budgets data={data} month={nowM} year={nowY} onOpen={openModal} loading={loading}/></div>
+          <div className="section"><Goals data={data} onOpen={openModal} loading={loading}/></div>
+          <div className="section"><Analytics data={data} loading={loading}/></div>
+          <div className="section"><Settings data={data} onOpen={openModal} onRefresh={refresh} onUpdate={handleUpdate}/></div>
+        </div>
+      )}
+      <nav className="nav-bar">
+        {NAV_ITEMS.map((item,i) => (
+          <button key={i} className={`nav-item${section===i?' active':''}`} onClick={()=>setSection(i)}>
+            <Ico n={item.icon} sz={20} c={section===i?'var(--gold)':'var(--dim)'}/>
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
+      {modal && (
+        <ModalRouter modal={modal} onClose={closeModal} data={data} onUpdate={handleUpdate} onRefresh={refresh}/>
+      )}
+    </div>
+  );
+}
+
+// ── Modal Router ──────────────────────────────────────────────
+function ModalRouter({modal, onClose, data, onUpdate, onRefresh}) {
+  const {type, payload} = modal;
+  const save = async (action, body) => {
+    const ok = await onUpdate(action, body);
+    if (ok) onClose();
+  };
+
+  if (type === 'addTx' || type === 'editTx')
+    return <TxModal tx={payload} data={data} onSave={b=>save(payload?'updateTransaction':'addTransaction',b)} onClose={onClose}/>;
+  if (type === 'addBudget' || type === 'editBudget')
+    return <BudgetModal budget={payload} data={data} onSave={b=>save(payload?'updateBudget':'addBudget',b)} onClose={onClose}/>;
+  if (type === 'addGoal' || type === 'editGoal')
+    return <GoalModal goal={payload} onSave={b=>save(payload?'updateGoal':'addGoal',b)} onClose={onClose}/>;
+  if (type === 'addToGoal')
+    return <AddToGoalModal goal={payload} onSave={b=>save('addToGoal',b)} onClose={onClose}/>;
+  if (type === 'addAccount' || type === 'editAccount')
+    return <AccountModal account={payload} onSave={b=>save(payload?'updateAccount':'addAccount',b)} onClose={onClose}/>;
+  if (type === 'addCategory' || type === 'editCategory')
+    return <CategoryModal category={payload} onSave={b=>save(payload?'updateCategory':'addCategory',b)} onClose={onClose}/>;
+  if (type === 'addRecurring' || type === 'editRecurring')
+    return <RecurringModal recurring={payload} data={data} onSave={b=>save(payload?'updateRecurring':'addRecurring',b)} onClose={onClose}/>;
+  if (type === 'changePin')
+    return <ChangePinModal onClose={onClose}/>;
+  if (type === 'delTx')
+    return <ConfirmModal msg="Smazat transakci?" onConfirm={()=>save('deleteTransaction',{id:payload.id})} onClose={onClose}/>;
+  if (type === 'delGoal')
+    return <ConfirmModal msg="Smazat cíl?" onConfirm={()=>save('deleteGoal',{id:payload.id})} onClose={onClose}/>;
+  if (type === 'delBudget')
+    return <ConfirmModal msg="Smazat budget?" onConfirm={()=>save('deleteBudget',{id:payload.id})} onClose={onClose}/>;
+  return null;
+}
+
+// ── Overlay wrapper ───────────────────────────────────────────
+function Overlay({onClose, children}) {
+  return (
+    <div className="overlay" onClick={e=>{ if(e.target===e.currentTarget) onClose(); }}>
+      {children}
+    </div>
+  );
+}
+
+// ── Confirm Modal ─────────────────────────────────────────────
+function ConfirmModal({msg, onConfirm, onClose}) {
+  return (
+    <Overlay onClose={onClose}>
+      <div className="modal" style={{padding:'20px 20px 32px'}}>
+        <div className="modal-handle"/>
+        <div style={{fontSize:15,fontWeight:600,marginBottom:20}}>{msg}</div>
+        <div style={{display:'flex',gap:10}}>
+          <button className="btn btn-outline" style={{flex:1}} onClick={onClose}>Zrušit</button>
+          <button className="btn btn-danger" style={{flex:1}} onClick={onConfirm}>Smazat</button>
+        </div>
+      </div>
+    </Overlay>
+  );
+}
+
+// ── Dashboard ─────────────────────────────────────────────────
+function Dashboard({data, month, year, onOpen, loading}) {
+  if (!data) return <div className="empty"><Spinner/></div>;
+  const {accounts, transactions, budgets, categories} = data;
+
+  const totalBalance = accounts.reduce((s,a) => s + Number(a.balance||0), 0);
+  const mTx = transactions.filter(t => {
+    const d = new Date(t.date);
+    return d.getMonth()+1 === month && d.getFullYear() === year;
+  });
+  const income  = mTx.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0);
+  const expense = mTx.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0);
+
+  // budget progress
+  const mBudgets = budgets.filter(b => Number(b.month)===month && Number(b.year)===year);
+  const recent = [...mTx].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+
+  const getCat = id => categories.find(c=>c.id===id) || {name:'?',icon:'tag',color:'var(--dim)'};
+  const getAcc = id => accounts.find(a=>a.id===id) || {name:'?'};
+
+  return (
+    <div className="anim-fade">
+      <div className="sec-head" style={{marginBottom:24}}>
+        <div>
+          <div style={{fontSize:12,color:'var(--dim)',marginBottom:2}}>{MONTHS_CS[month-1]} {year}</div>
+          <div className="teko" style={{fontSize:28,fontWeight:700}}>Přehled</div>
+        </div>
+        <button className="btn btn-ghost" style={{padding:'8px 14px',gap:6}} onClick={()=>onOpen('addTx')}>
+          <Ico n="plus" sz={16}/> Přidat
+        </button>
+      </div>
+
+      {/* Balance card */}
+      <div className="card" style={{marginBottom:12,background:'linear-gradient(135deg,#1a1a0f,#1F1E12)',borderColor:'rgba(212,168,67,.2)'}}>
+        <div style={{fontSize:12,color:'var(--dim)',marginBottom:4,letterSpacing:.04}}>CELKOVÝ ZŮSTATEK</div>
+        <div className="teko" style={{fontSize:48,fontWeight:700,color:'var(--gold)',lineHeight:1}}>
+          {fmtCZK(totalBalance)}
+        </div>
+        <div style={{display:'flex',gap:0,marginTop:16}}>
+          {accounts.map(a => (
+            <div key={a.id} style={{flex:1,textAlign:'center'}}>
+              <div style={{fontSize:10,color:'var(--dim)',marginBottom:2}}>{a.name}</div>
+              <div className="teko" style={{fontSize:18,color:'var(--ivory)',fontWeight:600}}>{fmtCZK(a.balance)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Income / Expense */}
+      <div className="stat-row" style={{marginBottom:12}}>
+        <div className="card-sm" style={{borderColor:'rgba(34,197,94,.15)'}}>
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:6}}>
+            <div style={{width:28,height:28,borderRadius:8,background:'rgba(34,197,94,.1)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <Ico n="arrow-up" sz={14} c="var(--green)"/>
+            </div>
+            <span style={{fontSize:11,color:'var(--dim)'}}>Příjmy</span>
+          </div>
+          <div className="teko" style={{fontSize:24,fontWeight:700,color:'var(--green)'}}>{fmtCZK(income)}</div>
+        </div>
+        <div className="card-sm" style={{borderColor:'rgba(229,57,53,.15)'}}>
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:6}}>
+            <div style={{width:28,height:28,borderRadius:8,background:'rgba(229,57,53,.1)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <Ico n="arrow-down" sz={14} c="var(--red)"/>
+            </div>
+            <span style={{fontSize:11,color:'var(--dim)'}}>Výdaje</span>
+          </div>
+          <div className="teko" style={{fontSize:24,fontWeight:700,color:'var(--red)'}}>{fmtCZK(expense)}</div>
+        </div>
+      </div>
+
+      {/* Budget bars */}
+      {mBudgets.length > 0 && (
+        <div className="card" style={{marginBottom:12}}>
+          <div style={{fontSize:12,fontWeight:600,color:'var(--dim)',letterSpacing:.04,marginBottom:12}}>BUDGETY</div>
+          {mBudgets.slice(0,4).map(b => {
+            const cat = getCat(b.categoryId);
+            const spent = mTx.filter(t=>t.type==='expense'&&t.categoryId===b.categoryId).reduce((s,t)=>s+Number(t.amount),0);
+            const pct = clamp(Math.round(spent/Number(b.amount)*100),0,100);
+            const over = pct>=100;
+            return (
+              <div key={b.id} style={{marginBottom:12}}>
+                <div style={{display:'flex',justifyContent:'space-between',marginBottom:5}}>
+                  <span style={{fontSize:13}}>{CAT_EMOJI[cat.icon]||'🏷️'} {cat.name}</span>
+                  <span style={{fontSize:12,color:over?'var(--red)':'var(--dim)'}}>{fmtCZK(spent)} / {fmtCZK(b.amount)}</span>
+                </div>
+                <div className="prog-track">
+                  <div className="prog-fill" style={{width:`${pct}%`,background:over?'var(--red)':cat.color||'var(--gold)'}}/>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Recent transactions */}
+      <div className="card">
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+          <div style={{fontSize:12,fontWeight:600,color:'var(--dim)',letterSpacing:.04}}>POSLEDNÍ TRANSAKCE</div>
+        </div>
+        {recent.length === 0 && <div className="empty" style={{padding:'16px 0'}}>Žádné transakce tento měsíc</div>}
+        {recent.map(t => {
+          const cat = getCat(t.categoryId);
+          return (
+            <div key={t.id} className="tx-row">
+              <div className="tx-icon" style={{background:`${cat.color||'#333'}22`}}>
+                <span style={{fontSize:16}}>{CAT_EMOJI[cat.icon]||'🏷️'}</span>
+              </div>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:13,fontWeight:500,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{t.note||cat.name}</div>
+                <div style={{fontSize:11,color:'var(--dim)'}}>{fmtDate(t.date)} · {getAcc(t.accountId).name}</div>
+              </div>
+              <div className="teko" style={{fontSize:18,fontWeight:600,color:t.type==='income'?'var(--green)':'var(--red)',whiteSpace:'nowrap'}}>
+                {t.type==='income'?'+':'-'}{fmtCZK(t.amount)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── Transactions ──────────────────────────────────────────────
+function Transactions({data, month, year, onMonthChange, onOpen, loading}) {
+  const [filter, setFilter] = useState('all');
+  if (!data) return <div className="empty"><Spinner/></div>;
+  const {transactions, categories, accounts} = data;
+
+  const prevMonth = () => { let m=month-1,y=year; if(m<1){m=12;y--;} onMonthChange(m,y); };
+  const nextMonth = () => { let m=month+1,y=year; if(m>12){m=1;y++;} onMonthChange(m,y); };
+  const isNow = month===nowMonth().month && year===nowMonth().year;
+
+  const mTx = transactions
+    .filter(t => { const d=new Date(t.date); return d.getMonth()+1===month && d.getFullYear()===year; })
+    .filter(t => filter==='all'||t.type===filter)
+    .sort((a,b) => new Date(b.date)-new Date(a.date));
+
+  const grouped = mTx.reduce((acc,t) => {
+    const k = t.date;
+    if (!acc[k]) acc[k] = [];
+    acc[k].push(t);
+    return acc;
+  }, {});
+
+  const getCat = id => categories.find(c=>c.id===id)||{name:'?',icon:'tag',color:'var(--dim)'};
+  const getAcc = id => accounts.find(a=>a.id===id)||{name:'?'};
+
+  return (
+    <div className="anim-fade">
+      <div className="sec-head">
+        <div className="teko" style={{fontSize:28,fontWeight:700}}>Transakce</div>
+        <button className="btn btn-gold" style={{padding:'8px 14px'}} onClick={()=>onOpen('addTx')}>
+          <Ico n="plus" sz={16}/> Nová
+        </button>
+      </div>
+
+      <div className="month-nav">
+        <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--ivory)',padding:4}} onClick={prevMonth}>
+          <Ico n="chevron-left" sz={20}/>
+        </button>
+        <span style={{fontWeight:600,fontSize:14}}>{MONTHS_CS[month-1]} {year}</span>
+        <button style={{background:'none',border:'none',cursor:'pointer',color:isNow?'var(--brd)':'var(--ivory)',padding:4}} onClick={nextMonth} disabled={isNow}>
+          <Ico n="chevron-right" sz={20} c={isNow?'var(--brd)':'var(--ivory)'}/>
+        </button>
+      </div>
+
+      <div className="scroll-row" style={{marginBottom:16}}>
+        {[['all','Vše'],['income','Příjmy'],['expense','Výdaje']].map(([v,l]) => (
+          <button key={v} className={`chip${filter===v?' active':''}`} onClick={()=>setFilter(v)}>{l}</button>
+        ))}
+      </div>
+
+      {Object.keys(grouped).length === 0 && <div className="empty">Žádné transakce</div>}
+      {Object.entries(grouped).map(([date, txs]) => (
+        <div key={date} style={{marginBottom:16}}>
+          <div style={{fontSize:11,color:'var(--dim)',fontWeight:600,letterSpacing:.05,marginBottom:6,textTransform:'uppercase'}}>{fmtDate(date)}</div>
+          <div className="card" style={{padding:'4px 16px'}}>
+            {txs.map(t => {
+              const cat = getCat(t.categoryId);
+              return (
+                <div key={t.id} className="tx-row" onClick={()=>onOpen('editTx',t)} style={{cursor:'pointer'}}>
+                  <div className="tx-icon" style={{background:`${cat.color||'#333'}22`}}>
+                    <span style={{fontSize:16}}>{CAT_EMOJI[cat.icon]||'🏷️'}</span>
+                  </div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontSize:13,fontWeight:500,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{t.note||cat.name}</div>
+                    <div style={{fontSize:11,color:'var(--dim)'}}>{getAcc(t.accountId).name}</div>
+                  </div>
+                  <div className="teko" style={{fontSize:18,fontWeight:600,color:t.type==='income'?'var(--green)':'var(--red)'}}>
+                    {t.type==='income'?'+':'-'}{fmtCZK(t.amount)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Budgets ───────────────────────────────────────────────────
+function Budgets({data, month, year, onOpen, loading}) {
+  if (!data) return <div className="empty"><Spinner/></div>;
+  const {budgets, categories, transactions} = data;
+  const mBudgets = budgets.filter(b => Number(b.month)===month && Number(b.year)===year);
+  const mTx = transactions.filter(t => { const d=new Date(t.date); return d.getMonth()+1===month && d.getFullYear()===year; });
+  const getCat = id => categories.find(c=>c.id===id)||{name:'?',icon:'tag',color:'var(--gold)'};
+
+  return (
+    <div className="anim-fade">
+      <div className="sec-head">
+        <div>
+          <div style={{fontSize:12,color:'var(--dim)'}}>{MONTHS_CS[month-1]} {year}</div>
+          <div className="teko" style={{fontSize:28,fontWeight:700}}>Budgety</div>
+        </div>
+        <button className="btn btn-ghost" style={{padding:'8px 14px'}} onClick={()=>onOpen('addBudget')}>
+          <Ico n="plus" sz={16}/>
+        </button>
+      </div>
+      {mBudgets.length === 0 && <div className="empty">Žádné budgety tento měsíc.<br/>Klikni + a nastav limit.</div>}
+      {mBudgets.map(b => {
+        const cat = getCat(b.categoryId);
+        const spent = mTx.filter(t=>t.type==='expense'&&t.categoryId===b.categoryId).reduce((s,t)=>s+Number(t.amount),0);
+        const pct = clamp(Math.round(spent/Number(b.amount)*100),0,100);
+        const over = pct>=100;
+        const remain = Number(b.amount) - spent;
+        return (
+          <div key={b.id} className="card" style={{marginBottom:10,cursor:'pointer',borderColor:over?'rgba(229,57,53,.3)':'var(--brd)'}}
+               onClick={()=>onOpen('editBudget',b)}>
+            <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}>
+              <div style={{width:40,height:40,borderRadius:10,background:`${cat.color||'#333'}22`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}}>
+                {CAT_EMOJI[cat.icon]||'🏷️'}
+              </div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:14,fontWeight:600}}>{cat.name}</div>
+                <div style={{fontSize:11,color:'var(--dim)'}}>{fmtCZK(spent)} utraceno</div>
+              </div>
+              <div style={{textAlign:'right'}}>
+                <div className="teko" style={{fontSize:22,fontWeight:700,color:over?'var(--red)':'var(--ivory)'}}>{pct}%</div>
+                <div style={{fontSize:11,color:over?'var(--red)':'var(--dim)'}}>{over?'přečerpáno':fmtCZK(remain)+' zbývá'}</div>
+              </div>
+            </div>
+            <div className="prog-track">
+              <div className="prog-fill" style={{width:`${pct}%`,background:over?'var(--red)':pct>80?'#F59E0B':cat.color||'var(--gold)'}}/>
+            </div>
+            <div style={{display:'flex',justifyContent:'space-between',marginTop:6,fontSize:11,color:'var(--dim)'}}>
+              <span>0 Kč</span><span>Limit: {fmtCZK(b.amount)}</span>
+            </div>
+          </div>
+        );
+      })}
+      {mBudgets.length > 0 && (
+        <button className="btn btn-danger" style={{width:'100%',marginTop:8}} onClick={()=>onOpen('addBudget')}>
+          <Ico n="plus" sz={14}/> Přidat budget
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ── Goals ─────────────────────────────────────────────────────
+function Goals({data, onOpen, loading}) {
+  if (!data) return <div className="empty"><Spinner/></div>;
+  const {goals} = data;
+
+  return (
+    <div className="anim-fade">
+      <div className="sec-head">
+        <div className="teko" style={{fontSize:28,fontWeight:700}}>Cíle spoření</div>
+        <button className="btn btn-ghost" style={{padding:'8px 14px'}} onClick={()=>onOpen('addGoal')}>
+          <Ico n="plus" sz={16}/>
+        </button>
+      </div>
+      {goals.length === 0 && <div className="empty">Žádné cíle.<br/>Nastav první cíl spoření!</div>}
+      {goals.map(g => {
+        const pct = clamp(Math.round(Number(g.currentAmount)/Number(g.targetAmount)*100),0,100);
+        const done = pct >= 100;
+        return (
+          <div key={g.id} className="goal-card" style={{marginBottom:12,borderColor:done?'rgba(34,197,94,.3)':g.color?`${g.color}33`:'var(--brd)'}}>
+            <div style={{display:'flex',alignItems:'flex-start',gap:12,marginBottom:14}}>
+              <div style={{width:44,height:44,borderRadius:12,background:`${g.color||'var(--gold)'}22`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,flexShrink:0}}>
+                {CAT_EMOJI[g.icon]||'🎯'}
+              </div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:15,fontWeight:600}}>{g.name}</div>
+                {g.deadline && <div style={{fontSize:11,color:'var(--dim)',marginTop:2}}>do {new Date(g.deadline).toLocaleDateString('cs-CZ',{day:'numeric',month:'long',year:'numeric'})}</div>}
+              </div>
+              <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--dim)',padding:4}} onClick={e=>{e.stopPropagation();onOpen('editGoal',g)}}>
+                <Ico n="edit" sz={14}/>
+              </button>
+            </div>
+            <div style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
+              <div>
+                <div className="teko" style={{fontSize:26,fontWeight:700,color:g.color||'var(--gold)',lineHeight:1}}>{fmtCZK(g.currentAmount)}</div>
+                <div style={{fontSize:11,color:'var(--dim)'}}>z {fmtCZK(g.targetAmount)}</div>
+              </div>
+              <div className="teko" style={{fontSize:36,fontWeight:700,color:done?'var(--green)':'var(--ivory)'}}>{pct}%</div>
+            </div>
+            <div className="prog-track" style={{marginBottom:12}}>
+              <div className="prog-fill" style={{width:`${pct}%`,background:done?'var(--green)':g.color||'var(--gold)'}}/>
+            </div>
+            <div style={{display:'flex',gap:8}}>
+              <button className="btn btn-gold" style={{flex:1,padding:'10px'}} onClick={()=>onOpen('addToGoal',g)}>
+                <Ico n="plus" sz={14}/> Přidat
+              </button>
+              <button className="btn btn-danger" style={{padding:'10px 14px'}} onClick={()=>onOpen('delGoal',g)}>
+                <Ico n="trash" sz={14}/>
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Analytics ─────────────────────────────────────────────────
+function Analytics({data, loading}) {
+  const [selMonth, setSelMonth] = useState(nowMonth().month);
+  const [selYear, setSelYear] = useState(nowMonth().year);
+  if (!data) return <div className="empty"><Spinner/></div>;
+  const {transactions, categories} = data;
+
+  const prevM = () => { let m=selMonth-1,y=selYear; if(m<1){m=12;y--;} setSelMonth(m); setSelYear(y); };
+  const nextM = () => { let m=selMonth+1,y=selYear; if(m>12){m=1;y++;} setSelMonth(m); setSelYear(y); };
+  const isNow = selMonth===nowMonth().month && selYear===nowMonth().year;
+
+  const mTx = transactions.filter(t=>{ const d=new Date(t.date); return d.getMonth()+1===selMonth&&d.getFullYear()===selYear; });
+  const expenses = mTx.filter(t=>t.type==='expense');
+  const totalExp = expenses.reduce((s,t)=>s+Number(t.amount),0);
+
+  // group by category
+  const byCat = {};
+  expenses.forEach(t => { byCat[t.categoryId]=(byCat[t.categoryId]||0)+Number(t.amount); });
+  const catData = Object.entries(byCat)
+    .map(([id,amt])=>({cat:categories.find(c=>c.id===id)||{name:'?',icon:'tag',color:'#666'},amt}))
+    .sort((a,b)=>b.amt-a.amt);
+
+  // cash flow last 6 months
+  const cfMonths = [];
+  for (let i=5;i>=0;i--) {
+    const d = new Date(selYear, selMonth-1-i, 1);
+    const m = d.getMonth()+1, y = d.getFullYear();
+    const mTxAll = transactions.filter(t=>{ const dt=new Date(t.date); return dt.getMonth()+1===m&&dt.getFullYear()===y; });
+    const inc = mTxAll.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0);
+    const exp = mTxAll.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0);
+    cfMonths.push({label:MONTHS_CS[m-1].slice(0,3),inc,exp,net:inc-exp});
+  }
+
+  const maxCF = Math.max(...cfMonths.map(m=>Math.max(m.inc,m.exp,1)));
+
+  // SVG Pie
+  const PIE_R = 80, PIE_CX = 100, PIE_CY = 100;
+  let angle = -Math.PI/2;
+  const pieSlices = catData.map(({cat,amt}) => {
+    const pct = amt/totalExp;
+    const a1 = angle, a2 = angle + pct*2*Math.PI;
+    angle = a2;
+    const x1=PIE_CX+PIE_R*Math.cos(a1), y1=PIE_CY+PIE_R*Math.sin(a1);
+    const x2=PIE_CX+PIE_R*Math.cos(a2), y2=PIE_CY+PIE_R*Math.sin(a2);
+    const large = pct>0.5?1:0;
+    return {cat,amt,pct,path:`M${PIE_CX},${PIE_CY} L${x1},${y1} A${PIE_R},${PIE_R} 0 ${large},1 ${x2},${y2} Z`};
+  });
+
+  return (
+    <div className="anim-fade">
+      <div className="sec-head">
+        <div className="teko" style={{fontSize:28,fontWeight:700}}>Analýzy</div>
+      </div>
+
+      <div className="month-nav" style={{marginBottom:20}}>
+        <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--ivory)',padding:4}} onClick={prevM}>
+          <Ico n="chevron-left" sz={20}/>
+        </button>
+        <span style={{fontWeight:600,fontSize:14}}>{MONTHS_CS[selMonth-1]} {selYear}</span>
+        <button style={{background:'none',border:'none',cursor:'pointer',color:isNow?'var(--brd)':'var(--ivory)',padding:4}} onClick={nextM} disabled={isNow}>
+          <Ico n="chevron-right" sz={20} c={isNow?'var(--brd)':'var(--ivory)'}/>
+        </button>
+      </div>
+
+      {/* Pie chart */}
+      <div className="card" style={{marginBottom:12}}>
+        <div style={{fontSize:12,fontWeight:600,color:'var(--dim)',letterSpacing:.04,marginBottom:14}}>VÝDAJE DLE KATEGORIÍ</div>
+        {catData.length === 0 ? <div className="empty" style={{padding:'16px 0'}}>Žádné výdaje</div> : (
+          <div style={{display:'flex',gap:16,alignItems:'center'}}>
+            <svg viewBox="0 0 200 200" width={140} height={140} style={{flexShrink:0}}>
+              {pieSlices.map((s,i) => <path key={i} d={s.path} fill={s.cat.color||'#666'} stroke="var(--s1)" strokeWidth={2}/>)}
+              <circle cx={100} cy={100} r={50} fill="var(--s1)"/>
+              <text x={100} y={96} textAnchor="middle" fontSize={11} fill="var(--dim)" fontFamily="Montserrat">výdaje</text>
+              <text x={100} y={114} textAnchor="middle" fontSize={13} fill="var(--ivory)" fontFamily="Teko" fontWeight="700">{fmtCZK(totalExp)}</text>
+            </svg>
+            <div style={{flex:1}}>
+              {catData.map(({cat,amt,pct},i) => (
+                <div key={i} style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
+                  <div style={{width:10,height:10,borderRadius:3,background:cat.color||'#666',flexShrink:0}}/>
+                  <span style={{fontSize:12,flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cat.name}</span>
+                  <span style={{fontSize:11,color:'var(--dim)',whiteSpace:'nowrap'}}>{Math.round(pct*100)}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Cash flow */}
+      <div className="card">
+        <div style={{fontSize:12,fontWeight:600,color:'var(--dim)',letterSpacing:.04,marginBottom:14}}>CASH FLOW — 6 MĚSÍCŮ</div>
+        <div style={{display:'flex',alignItems:'flex-end',gap:6,height:100}}>
+          {cfMonths.map((m,i) => (
+            <div key={i} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:2}}>
+              <div style={{width:'100%',display:'flex',gap:2,alignItems:'flex-end',height:80}}>
+                <div style={{flex:1,background:'rgba(34,197,94,.4)',borderRadius:'3px 3px 0 0',height:`${Math.round(m.inc/maxCF*80)}px`}}/>
+                <div style={{flex:1,background:'rgba(229,57,53,.4)',borderRadius:'3px 3px 0 0',height:`${Math.round(m.exp/maxCF*80)}px`}}/>
+              </div>
+              <div style={{fontSize:9,color:'var(--dim)',textAlign:'center'}}>{m.label}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{display:'flex',gap:12,marginTop:10}}>
+          <div style={{display:'flex',alignItems:'center',gap:5,fontSize:11,color:'var(--dim)'}}>
+            <div style={{width:10,height:10,borderRadius:2,background:'rgba(34,197,94,.6)'}}/> Příjmy
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:5,fontSize:11,color:'var(--dim)'}}>
+            <div style={{width:10,height:10,borderRadius:2,background:'rgba(229,57,53,.6)'}}/> Výdaje
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Settings ──────────────────────────────────────────────────
+function Settings({data, onOpen, onRefresh, onUpdate}) {
+  const [apiUrl, setApiUrl] = useState(localStorage.getItem(API_KEY)||'');
+  const [saving, setSaving] = useState(false);
+
+  const saveApiUrl = () => {
+    localStorage.setItem(API_KEY, apiUrl.trim());
+    showToast('URL uložena', 'var(--green)');
+    onRefresh();
+  };
+
+  if (!data) return <div className="empty"><Spinner/></div>;
+  const {accounts, categories, recurring} = data;
+
+  const delRecurring = id => onUpdate('deleteRecurring',{id});
+
+  return (
+    <div className="anim-fade">
+      <div className="sec-head">
+        <div className="teko" style={{fontSize:28,fontWeight:700}}>Nastavení</div>
+      </div>
+
+      {/* Accounts */}
+      <div className="card" style={{marginBottom:12}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+          <div style={{fontWeight:600,fontSize:14}}>Účty</div>
+          <button className="btn btn-ghost" style={{padding:'6px 12px',fontSize:12}} onClick={()=>onOpen('addAccount')}>
+            <Ico n="plus" sz={14}/> Přidat
+          </button>
+        </div>
+        {accounts.map(a => (
+          <div key={a.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 0',borderBottom:'1px solid var(--brd)',cursor:'pointer'}} onClick={()=>onOpen('editAccount',a)}>
+            <div style={{width:36,height:36,borderRadius:10,background:`${a.color||'#2563EB'}22`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18}}>
+              {CAT_EMOJI[a.icon]||'🏦'}
+            </div>
+            <div style={{flex:1}}>
+              <div style={{fontSize:13,fontWeight:500}}>{a.name}</div>
+              <div style={{fontSize:11,color:'var(--dim)'}}>{a.type}</div>
+            </div>
+            <div className="teko" style={{fontSize:18,fontWeight:700}}>{fmtCZK(a.balance)}</div>
+            <Ico n="chevron-right" sz={16} c="var(--dim)"/>
+          </div>
+        ))}
+      </div>
+
+      {/* Categories */}
+      <div className="card" style={{marginBottom:12}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+          <div style={{fontWeight:600,fontSize:14}}>Kategorie</div>
+          <button className="btn btn-ghost" style={{padding:'6px 12px',fontSize:12}} onClick={()=>onOpen('addCategory')}>
+            <Ico n="plus" sz={14}/> Přidat
+          </button>
+        </div>
+        <div className="scroll-row">
+          {categories.map(c => (
+            <div key={c.id} className="chip active" style={{borderColor:`${c.color}55`,cursor:'pointer'}} onClick={()=>onOpen('editCategory',c)}>
+              {CAT_EMOJI[c.icon]||'🏷️'} {c.name}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Recurring */}
+      <div className="card" style={{marginBottom:12}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+          <div style={{fontWeight:600,fontSize:14}}>Opakující se platby</div>
+          <button className="btn btn-ghost" style={{padding:'6px 12px',fontSize:12}} onClick={()=>onOpen('addRecurring')}>
+            <Ico n="plus" sz={14}/> Přidat
+          </button>
+        </div>
+        {recurring.length===0 && <div style={{fontSize:12,color:'var(--dim)'}}>Žádné opakující se platby</div>}
+        {recurring.map(r => (
+          <div key={r.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 0',borderBottom:'1px solid var(--brd)'}}>
+            <Ico n="repeat" sz={16} c="var(--dim)"/>
+            <div style={{flex:1}}>
+              <div style={{fontSize:13,fontWeight:500}}>{r.name}</div>
+              <div style={{fontSize:11,color:'var(--dim)'}}>Každý {r.dayOfMonth}. v měsíci</div>
+            </div>
+            <div className="teko" style={{fontSize:16,color:r.type==='income'?'var(--green)':'var(--red)'}}>{r.type==='income'?'+':'-'}{fmtCZK(r.amount)}</div>
+            <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--dim)',padding:4}} onClick={()=>delRecurring(r.id)}>
+              <Ico n="trash" sz={14}/>
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* PIN + API */}
+      <div className="card" style={{marginBottom:12}}>
+        <div style={{fontWeight:600,fontSize:14,marginBottom:12}}>Zabezpečení</div>
+        <button className="btn btn-outline" style={{width:'100%',marginBottom:8}} onClick={()=>onOpen('changePin')}>
+          <Ico n="lock" sz={14}/> Změnit PIN
+        </button>
+      </div>
+      <div className="card">
+        <div style={{fontWeight:600,fontSize:14,marginBottom:12}}>Google Apps Script URL</div>
+        <div className="inp-group">
+          <input value={apiUrl} onChange={e=>setApiUrl(e.target.value)} style={{fontSize:12}}/>
+        </div>
+        <button className="btn btn-gold" style={{width:'100%'}} onClick={saveApiUrl}>Uložit URL</button>
+      </div>
+      <div style={{height:32}}/>
+    </div>
+  );
+}
+
+// ── TX Modal ──────────────────────────────────────────────────
+function TxModal({tx, data, onSave, onClose}) {
+  const {categories=[], accounts=[]} = data||{};
+  const [amt, setAmt] = useState(tx?String(tx.amount):'');
+  const [type, setType] = useState(tx?.type||'expense');
+  const [catId, setCatId] = useState(tx?.categoryId||categories[0]?.id||'');
+  const [accId, setAccId] = useState(tx?.accountId||accounts[0]?.id||'');
+  const [note, setNote] = useState(tx?.note||'');
+  const [date, setDate] = useState(tx?.date||today());
+  const [saving, setSaving] = useState(false);
+
+  const filteredCats = categories.filter(c=>c.type==='both'||c.type===type);
+
+  const appendDigit = d => setAmt(a => {
+    if (a==='0'&&d!=='.') return d;
+    if (d==='.'&&a.includes('.')) return a;
+    if (a.length >= 10) return a;
+    return a+d;
+  });
+  const delDigit = () => setAmt(a => a.length>1 ? a.slice(0,-1) : '0');
+
+  const handleSave = async () => {
+    if (!amt||Number(amt)<=0) return showToast('Zadej částku','var(--red)');
+    if (!catId) return showToast('Vyber kategorii','var(--red)');
+    if (!accId) return showToast('Vyber účet','var(--red)');
+    setSaving(true);
+    await onSave({id:tx?.id, amount:Number(amt), type, categoryId:catId, accountId:accId, note, date});
+    setSaving(false);
+  };
+
+  return (
+    <Overlay onClose={onClose}>
+      <div className="modal">
+        <div className="modal-handle"/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+          <div style={{fontWeight:600,fontSize:15}}>{tx?'Upravit':'Nová transakce'}</div>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--dim)'}} onClick={onClose}><Ico n="x" sz={20}/></button>
+        </div>
+
+        {/* Type toggle */}
+        <div style={{display:'flex',background:'var(--s2)',borderRadius:10,padding:3,marginBottom:16}}>
+          {[['expense','Výdaj','var(--red)'],['income','Příjem','var(--green)']].map(([v,l,c])=>(
+            <button key={v} style={{flex:1,padding:'8px',borderRadius:8,border:'none',cursor:'pointer',fontFamily:'Montserrat',fontWeight:600,fontSize:13,transition:'all .15s',background:type===v?'var(--s1)':'transparent',color:type===v?c:'var(--dim)'}} onClick={()=>setType(v)}>{l}</button>
+          ))}
+        </div>
+
+        {/* Amount */}
+        <div className="amt-display" style={{color:type==='income'?'var(--green)':'var(--red)',marginBottom:4}}>
+          {amt||'0'}
+          <span style={{fontSize:22,color:'var(--dim)'}}> Kč</span>
+        </div>
+
+        {/* Categories */}
+        <div className="scroll-row" style={{marginBottom:12}}>
+          {filteredCats.map(c=>(
+            <button key={c.id} className={`chip${catId===c.id?' active':''}`} style={catId===c.id?{borderColor:c.color,color:c.color,background:`${c.color}22`}:{}} onClick={()=>setCatId(c.id)}>
+              {CAT_EMOJI[c.icon]||'🏷️'} {c.name}
+            </button>
+          ))}
+        </div>
+
+        {/* Account + Date */}
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:8}}>
+          <div>
+            <div className="inp-label">Účet</div>
+            <select value={accId} onChange={e=>setAccId(e.target.value)}>
+              {accounts.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <div className="inp-label">Datum</div>
+            <input type="date" value={date} onChange={e=>setDate(e.target.value)}/>
+          </div>
+        </div>
+
+        {/* Note */}
+        <div className="inp-group">
+          <div className="inp-label">Poznámka (volitelné)</div>
+          <input value={note} onChange={e=>setNote(e.target.value)} placeholder="Popis transakce..."/>
+        </div>
+
+        {/* Numpad */}
+        <div className="numpad">
+          {['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>(
+            <button key={k} className="numpad-key" onClick={()=>k==='⌫'?delDigit():appendDigit(k)}>{k}</button>
+          ))}
+        </div>
+
+        <button className="btn btn-gold" style={{width:'100%',marginTop:14}} onClick={handleSave} disabled={saving}>
+          {saving?<Spinner size={18}/>:<><Ico n="check" sz={16}/> Uložit</>}
+        </button>
+      </div>
+    </Overlay>
+  );
+}
+
+// ── Budget Modal ──────────────────────────────────────────────
+function BudgetModal({budget, data, onSave, onClose}) {
+  const {categories=[]} = data||{};
+  const {month:nm,year:ny} = nowMonth();
+  const [catId,setCatId] = useState(budget?.categoryId||categories.find(c=>c.type!=='income')?.id||'');
+  const [amount,setAmount] = useState(budget?String(budget.amount):'');
+  const [month,setMonth] = useState(budget?Number(budget.month):nm);
+  const [year,setYear] = useState(budget?Number(budget.year):ny);
+  const [saving,setSaving] = useState(false);
+
+  const expCats = categories.filter(c=>c.type!=='income');
+
+  const handleSave = async () => {
+    if (!catId||!amount||Number(amount)<=0) return showToast('Vyplň vše','var(--red)');
+    setSaving(true);
+    await onSave({id:budget?.id,categoryId:catId,amount:Number(amount),month,year});
+    setSaving(false);
+  };
+
+  return (
+    <Overlay onClose={onClose}>
+      <div className="modal">
+        <div className="modal-handle"/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+          <div style={{fontWeight:600,fontSize:15}}>{budget?'Upravit budget':'Nový budget'}</div>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--dim)'}} onClick={onClose}><Ico n="x" sz={20}/></button>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Kategorie</div>
+          <select value={catId} onChange={e=>setCatId(e.target.value)}>
+            {expCats.map(c=><option key={c.id} value={c.id}>{CAT_EMOJI[c.icon]||''} {c.name}</option>)}
+          </select>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Limit (Kč)</div>
+          <input type="number" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="5000"/>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
+          <div>
+            <div className="inp-label">Měsíc</div>
+            <select value={month} onChange={e=>setMonth(Number(e.target.value))}>
+              {MONTHS_CS.map((m,i)=><option key={i} value={i+1}>{m}</option>)}
+            </select>
+          </div>
+          <div>
+            <div className="inp-label">Rok</div>
+            <input type="number" value={year} onChange={e=>setYear(Number(e.target.value))}/>
+          </div>
+        </div>
+        <button className="btn btn-gold" style={{width:'100%'}} onClick={handleSave} disabled={saving}>
+          {saving?<Spinner size={18}/>:<><Ico n="check" sz={16}/> Uložit</>}
+        </button>
+      </div>
+    </Overlay>
+  );
+}
+
+// ── Goal Modal ────────────────────────────────────────────────
+const GOAL_ICONS = ['target','flag','home','car','heart','star','briefcase','trending-up'];
+const GOAL_COLORS = ['#D4A843','#22C55E','#2563EB','#8B5CF6','#EC4899','#F59E0B','#EF4444','#A1A1AA'];
+
+function GoalModal({goal, onSave, onClose}) {
+  const [name,setName] = useState(goal?.name||'');
+  const [target,setTarget] = useState(goal?String(goal.targetAmount):'');
+  const [current,setCurrent] = useState(goal?String(goal.currentAmount||0):'0');
+  const [deadline,setDeadline] = useState(goal?.deadline||'');
+  const [icon,setIcon] = useState(goal?.icon||'target');
+  const [color,setColor] = useState(goal?.color||'#D4A843');
+  const [note,setNote] = useState(goal?.note||'');
+  const [saving,setSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (!name||!target||Number(target)<=0) return showToast('Vyplň název a cíl','var(--red)');
+    setSaving(true);
+    await onSave({id:goal?.id,name,targetAmount:Number(target),currentAmount:Number(current),deadline,icon,color,note});
+    setSaving(false);
+  };
+
+  return (
+    <Overlay onClose={onClose}>
+      <div className="modal">
+        <div className="modal-handle"/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+          <div style={{fontWeight:600,fontSize:15}}>{goal?'Upravit cíl':'Nový cíl'}</div>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--dim)'}} onClick={onClose}><Ico n="x" sz={20}/></button>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Název cíle</div>
+          <input value={name} onChange={e=>setName(e.target.value)} placeholder="Dovolenou Itálie 2026"/>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
+          <div>
+            <div className="inp-label">Cílová částka (Kč)</div>
+            <input type="number" value={target} onChange={e=>setTarget(e.target.value)} placeholder="50000"/>
+          </div>
+          <div>
+            <div className="inp-label">Aktuálně naspořeno</div>
+            <input type="number" value={current} onChange={e=>setCurrent(e.target.value)} placeholder="0"/>
+          </div>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Deadline (volitelné)</div>
+          <input type="date" value={deadline} onChange={e=>setDeadline(e.target.value)}/>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Ikona</div>
+          <div className="scroll-row">
+            {GOAL_ICONS.map(ic=>(
+              <button key={ic} style={{width:40,height:40,borderRadius:10,border:`2px solid ${icon===ic?color:'var(--brd)'}`,background:icon===ic?`${color}22`:'var(--s2)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',fontSize:18}} onClick={()=>setIcon(ic)}>
+                {CAT_EMOJI[ic]||'🎯'}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Barva</div>
+          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+            {GOAL_COLORS.map(c=>(
+              <div key={c} style={{width:28,height:28,borderRadius:8,background:c,cursor:'pointer',border:`2px solid ${color===c?'white':'transparent'}`,transition:'border .15s'}} onClick={()=>setColor(c)}/>
+            ))}
+          </div>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Poznámka</div>
+          <input value={note} onChange={e=>setNote(e.target.value)} placeholder="Volitelná poznámka..."/>
+        </div>
+        <button className="btn btn-gold" style={{width:'100%'}} onClick={handleSave} disabled={saving}>
+          {saving?<Spinner size={18}/>:<><Ico n="check" sz={16}/> Uložit</>}
+        </button>
+      </div>
+    </Overlay>
+  );
+}
+
+// ── Add to Goal Modal ─────────────────────────────────────────
+function AddToGoalModal({goal, onSave, onClose}) {
+  const [amt,setAmt] = useState('');
+  const [saving,setSaving] = useState(false);
+  const remain = Number(goal.targetAmount)-Number(goal.currentAmount);
+
+  const handleSave = async () => {
+    if (!amt||Number(amt)<=0) return showToast('Zadej částku','var(--red)');
+    setSaving(true);
+    await onSave({id:goal.id,amount:Number(amt)});
+    setSaving(false);
+  };
+
+  return (
+    <Overlay onClose={onClose}>
+      <div className="modal">
+        <div className="modal-handle"/>
+        <div style={{fontWeight:600,fontSize:15,marginBottom:4}}>{goal.name}</div>
+        <div style={{fontSize:12,color:'var(--dim)',marginBottom:20}}>Zbývá naspořit: {fmtCZK(remain)}</div>
+        <div className="inp-group">
+          <div className="inp-label">Přidat (Kč)</div>
+          <input type="number" value={amt} onChange={e=>setAmt(e.target.value)} placeholder="1000" autoFocus/>
+        </div>
+        <div style={{display:'flex',gap:8,marginBottom:14,flexWrap:'wrap'}}>
+          {[500,1000,2000,5000].map(n=>(
+            <button key={n} className="chip" onClick={()=>setAmt(String(n))}>{fmtCZK(n)}</button>
+          ))}
+        </div>
+        <button className="btn btn-gold" style={{width:'100%'}} onClick={handleSave} disabled={saving}>
+          {saving?<Spinner size={18}/>:<><Ico n="plus" sz={16}/> Přidat</>}
+        </button>
+      </div>
+    </Overlay>
+  );
+}
+
+// ── Account Modal ─────────────────────────────────────────────
+const ACC_ICONS = ['bank','piggy-bank','banknotes','wallet','credit-card'];
+const ACC_COLORS = ['#2563EB','#22C55E','#D4A843','#8B5CF6','#EC4899','#A1A1AA'];
+
+function AccountModal({account, onSave, onClose}) {
+  const [name,setName] = useState(account?.name||'');
+  const [type,setType] = useState(account?.type||'bank');
+  const [balance,setBalance] = useState(account?String(account.balance):'0');
+  const [color,setColor] = useState(account?.color||'#2563EB');
+  const [icon,setIcon] = useState(account?.icon||'bank');
+  const [saving,setSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (!name) return showToast('Zadej název','var(--red)');
+    setSaving(true);
+    await onSave({id:account?.id,name,type,balance:Number(balance),color,icon});
+    setSaving(false);
+  };
+
+  return (
+    <Overlay onClose={onClose}>
+      <div className="modal">
+        <div className="modal-handle"/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+          <div style={{fontWeight:600,fontSize:15}}>{account?'Upravit účet':'Nový účet'}</div>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--dim)'}} onClick={onClose}><Ico n="x" sz={20}/></button>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Název</div>
+          <input value={name} onChange={e=>setName(e.target.value)} placeholder="Běžný účet"/>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
+          <div>
+            <div className="inp-label">Typ</div>
+            <select value={type} onChange={e=>setType(e.target.value)}>
+              <option value="bank">Bankovní</option>
+              <option value="savings">Spořicí</option>
+              <option value="cash">Hotovost</option>
+              <option value="investment">Investice</option>
+            </select>
+          </div>
+          <div>
+            <div className="inp-label">Počáteční zůstatek</div>
+            <input type="number" value={balance} onChange={e=>setBalance(e.target.value)}/>
+          </div>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Ikona</div>
+          <div style={{display:'flex',gap:8}}>
+            {ACC_ICONS.map(ic=>(
+              <button key={ic} style={{width:40,height:40,borderRadius:10,border:`2px solid ${icon===ic?color:'var(--brd)'}`,background:icon===ic?`${color}22`:'var(--s2)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',fontSize:18}} onClick={()=>setIcon(ic)}>
+                {CAT_EMOJI[ic]||'🏦'}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Barva</div>
+          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+            {ACC_COLORS.map(c=>(
+              <div key={c} style={{width:28,height:28,borderRadius:8,background:c,cursor:'pointer',border:`2px solid ${color===c?'white':'transparent'}`}} onClick={()=>setColor(c)}/>
+            ))}
+          </div>
+        </div>
+        <button className="btn btn-gold" style={{width:'100%'}} onClick={handleSave} disabled={saving}>
+          {saving?<Spinner size={18}/>:<><Ico n="check" sz={16}/> Uložit</>}
+        </button>
+      </div>
+    </Overlay>
+  );
+}
+
+// ── Category Modal ────────────────────────────────────────────
+const CAT_ICON_OPTS = Object.keys(CAT_EMOJI);
+const CAT_COLORS = ['#D4A843','#22C55E','#E53935','#2563EB','#8B5CF6','#F59E0B','#EC4899','#A1A1AA','#EF4444'];
+
+function CategoryModal({category, onSave, onClose}) {
+  const [name,setName] = useState(category?.name||'');
+  const [icon,setIcon] = useState(category?.icon||'tag');
+  const [type,setType] = useState(category?.type||'expense');
+  const [color,setColor] = useState(category?.color||'#D4A843');
+  const [saving,setSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (!name) return showToast('Zadej název','var(--red)');
+    setSaving(true);
+    await onSave({id:category?.id,name,icon,type,color});
+    setSaving(false);
+  };
+
+  return (
+    <Overlay onClose={onClose}>
+      <div className="modal">
+        <div className="modal-handle"/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+          <div style={{fontWeight:600,fontSize:15}}>{category?'Upravit kategorii':'Nová kategorie'}</div>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--dim)'}} onClick={onClose}><Ico n="x" sz={20}/></button>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Název</div>
+          <input value={name} onChange={e=>setName(e.target.value)} placeholder="Název kategorie"/>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Typ</div>
+          <select value={type} onChange={e=>setType(e.target.value)}>
+            <option value="expense">Výdaj</option>
+            <option value="income">Příjem</option>
+            <option value="both">Obojí</option>
+          </select>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Ikona</div>
+          <div className="scroll-row">
+            {CAT_ICON_OPTS.map(ic=>(
+              <button key={ic} style={{width:40,height:40,borderRadius:10,border:`2px solid ${icon===ic?color:'var(--brd)'}`,background:icon===ic?`${color}22`:'var(--s2)',cursor:'pointer',fontSize:18,flexShrink:0}} onClick={()=>setIcon(ic)}>
+                {CAT_EMOJI[ic]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Barva</div>
+          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+            {CAT_COLORS.map(c=>(
+              <div key={c} style={{width:28,height:28,borderRadius:8,background:c,cursor:'pointer',border:`2px solid ${color===c?'white':'transparent'}`}} onClick={()=>setColor(c)}/>
+            ))}
+          </div>
+        </div>
+        <button className="btn btn-gold" style={{width:'100%'}} onClick={handleSave} disabled={saving}>
+          {saving?<Spinner size={18}/>:<><Ico n="check" sz={16}/> Uložit</>}
+        </button>
+      </div>
+    </Overlay>
+  );
+}
+
+// ── Recurring Modal ───────────────────────────────────────────
+function RecurringModal({recurring, data, onSave, onClose}) {
+  const {categories=[],accounts=[]} = data||{};
+  const [name,setName] = useState(recurring?.name||'');
+  const [amount,setAmount] = useState(recurring?String(recurring.amount):'');
+  const [type,setType] = useState(recurring?.type||'expense');
+  const [catId,setCatId] = useState(recurring?.categoryId||categories[0]?.id||'');
+  const [accId,setAccId] = useState(recurring?.accountId||accounts[0]?.id||'');
+  const [day,setDay] = useState(recurring?String(recurring.dayOfMonth):'1');
+  const [active,setActive] = useState(recurring?.active!==false&&recurring?.active!=='FALSE');
+  const [saving,setSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (!name||!amount||Number(amount)<=0) return showToast('Vyplň vše','var(--red)');
+    setSaving(true);
+    await onSave({id:recurring?.id,name,amount:Number(amount),type,categoryId:catId,accountId:accId,dayOfMonth:Number(day),active,note:name});
+    setSaving(false);
+  };
+
+  return (
+    <Overlay onClose={onClose}>
+      <div className="modal">
+        <div className="modal-handle"/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+          <div style={{fontWeight:600,fontSize:15}}>{recurring?'Upravit platbu':'Nová opakující se platba'}</div>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--dim)'}} onClick={onClose}><Ico n="x" sz={20}/></button>
+        </div>
+        <div className="inp-group">
+          <div className="inp-label">Název</div>
+          <input value={name} onChange={e=>setName(e.target.value)} placeholder="Nájem, Netflix..."/>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
+          <div>
+            <div className="inp-label">Typ</div>
+            <select value={type} onChange={e=>setType(e.target.value)}>
+              <option value="expense">Výdaj</option>
+              <option value="income">Příjem</option>
+            </select>
+          </div>
+          <div>
+            <div className="inp-label">Částka (Kč)</div>
+            <input type="number" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="15000"/>
+          </div>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
+          <div>
+            <div className="inp-label">Kategorie</div>
+            <select value={catId} onChange={e=>setCatId(e.target.value)}>
+              {categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <div className="inp-label">Účet</div>
+            <select value={accId} onChange={e=>setAccId(e.target.value)}>
+              {accounts.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+          </div>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
+          <div>
+            <div className="inp-label">Den v měsíci</div>
+            <input type="number" min="1" max="28" value={day} onChange={e=>setDay(e.target.value)}/>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:10,paddingTop:20}}>
+            <Switch on={active} onChange={setActive}/>
+            <span style={{fontSize:13,color:active?'var(--ivory)':'var(--dim)'}}>{active?'Aktivní':'Pozastaveno'}</span>
+          </div>
+        </div>
+        <button className="btn btn-gold" style={{width:'100%'}} onClick={handleSave} disabled={saving}>
+          {saving?<Spinner size={18}/>:<><Ico n="check" sz={16}/> Uložit</>}
+        </button>
+      </div>
+    </Overlay>
+  );
+}
+
+// ── Change PIN Modal ──────────────────────────────────────────
+function ChangePinModal({onClose}) {
+  const [phase,setPhase] = useState('set');
+  const [first,setFirst] = useState('');
+
+  return (
+    <Overlay onClose={onClose}>
+      <div className="modal" style={{padding:'20px 20px 40px'}}>
+        <div className="modal-handle"/>
+        <PinScreen
+          isSetup
+          onSetup={() => onClose()}
+        />
+      </div>
+    </Overlay>
+  );
+}
+
+// ── Render ────────────────────────────────────────────────────
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
