@@ -121,7 +121,6 @@ const {useState,useEffect,useRef,useCallback,useMemo,useReducer} = React;
 const API_KEY = 'fin_api_url';
 const PIN_KEY  = 'fin_pin';
 const MONTHS_CS = ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
-const CAT_EMOJI = {briefcase:'💼','shopping-cart':'🛒',star:'⭐',utensils:'🍽','trending-up':'📈',home:'🏠',car:'🚗',heart:'❤️',wallet:'💰',tag:'🏷️',bank:'🏦','piggy-bank':'🐷',banknotes:'💵',target:'🎯',flag:'🚩'};
 
 // ── Utils ─────────────────────────────────────────────────────
 const fmtCZK = n => {
@@ -152,40 +151,118 @@ async function apiPost(body) {
 
 // ── Icons (SVG) ───────────────────────────────────────────────
 const ICONS = {
+  // Nav
   home: 'M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z M9 21V12h6v9',
-  list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
-  pie: 'M21.21 15.89A10 10 0 118 2.83M22 12A10 10 0 0012 2v10z',
-  target: 'M12 22a10 10 0 110-20 10 10 0 010 20zm0-6a4 4 0 110-8 4 4 0 010 8zm0-2a2 2 0 100-4 2 2 0 000 4z',
-  sliders: 'M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6',
-  settings: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z',
-  plus: 'M12 5v14M5 12h14',
+  list: 'M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01',
+  pie: 'M21.21 15.89A10 10 0 118 2.83 M22 12A10 10 0 0012 2v10z',
+  target: 'M12 22a10 10 0 110-20 10 10 0 010 20z M12 16a4 4 0 110-8 4 4 0 010 8z M12 14a2 2 0 110-4 2 2 0 010 4z',
+  sliders: 'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6',
+  settings: 'M12 15a3 3 0 100-6 3 3 0 000 6z M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z',
+  // Actions
+  plus: 'M12 5v14 M5 12h14',
   minus: 'M5 12h14',
-  x: 'M18 6L6 18M6 6l12 12',
+  x: 'M18 6L6 18 M6 6l12 12',
   check: 'M20 6L9 17l-5-5',
-  'arrow-up': 'M12 19V5m-7 7l7-7 7 7',
-  'arrow-down': 'M12 5v14m7-7l-7 7-7-7',
+  'arrow-up': 'M12 19V5 M5 12l7-7 7 7',
+  'arrow-down': 'M12 5v14 M19 12l-7 7-7-7',
   'chevron-left': 'M15 18l-6-6 6-6',
   'chevron-right': 'M9 18l6-6-6-6',
   'chevron-down': 'M6 9l6 6 6-6',
-  trash: 'M3 6h18m-2 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2',
-  edit: 'M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z',
+  trash: 'M3 6h18 M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2 M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6',
+  edit: 'M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7 M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z',
+  // Finance UI
   'credit-card': 'M1 4h22v16H1z M1 10h22',
-  wallet: 'M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-2M15 12h6M15 12a3 3 0 106 0',
+  wallet: 'M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-2 M15 12h6 M15 12a3 3 0 106 0',
   eye: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 9a3 3 0 100 6 3 3 0 000-6z',
-  'eye-off': 'M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22',
-  repeat: 'M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4m14 0v2a4 4 0 01-4 4H3',
-  'bar-chart': 'M12 20V10M18 20V4M6 20v-4',
-  info: 'M12 22a10 10 0 110-20 10 10 0 010 20zm0-7v-4m0-1h.01',
-  lock: 'M19 11H5a2 2 0 00-2 2v7a2 2 0 002 2h14a2 2 0 002-2v-7a2 2 0 00-2-2zM7 11V7a5 5 0 0110 0v4',
+  'eye-off': 'M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94 M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24 M1 1l22 22',
+  repeat: 'M17 1l4 4-4 4 M3 11V9a4 4 0 014-4h14 M7 23l-4-4 4-4 M21 13v2a4 4 0 01-4 4H3',
+  'bar-chart': 'M12 20V10 M18 20V4 M6 20v-4',
+  info: 'M12 22a10 10 0 110-20 10 10 0 010 20z M12 8v4 M12 16h.01',
+  lock: 'M19 11H5a2 2 0 00-2 2v7a2 2 0 002 2h14a2 2 0 002-2v-7a2 2 0 00-2-2z M7 11V7a5 5 0 0110 0v4',
+  calendar: 'M3 5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5z M8 3v4 M16 3v4 M3 11h18',
+  // Category icons
+  briefcase: 'M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2',
+  'shopping-cart': 'M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6z M3 6h18 M16 10a4 4 0 01-8 0',
+  star: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z',
+  utensils: 'M3 2v7h4V2 M5 9v13 M15 2v20 M18 4a2 2 0 012 2v4h-4V6a2 2 0 012-2z',
+  'trending-up': 'M23 6l-9.5 9.5-5-5L1 18 M17 6h6v6',
+  car: 'M5 17H3a2 2 0 01-2-2V9a2 2 0 012-2h13l4 4v6a2 2 0 01-2 2h-2 M5 17a2 2 0 100 4 2 2 0 000-4z M15 17a2 2 0 100 4 2 2 0 000-4z',
+  heart: 'M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z',
+  tag: 'M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z M7 7h.01',
+  bank: 'M3 21h18 M3 10h18 M5 6l7-3 7 3 M4 10v11 M20 10v11 M8 14v3 M12 14v3 M16 14v3',
+  'piggy-bank': 'M12 3a9 9 0 100 18A9 9 0 0012 3z M12 8v5 M9.5 10.5h5',
+  banknotes: 'M2 8h20v12H2z M6 12h12 M12 8V4 M9 4h6',
+  flag: 'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z M4 22v-7',
 };
 
 function Ico({n,sz=20,c='currentColor',stroke=2}) {
   const d = ICONS[n];
-  if (!d) return <span style={{fontSize:sz*.7,lineHeight:1}}>●</span>;
+  if (!d) return <svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8"/></svg>;
   return (
     <svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
-      {d.split('M').filter(Boolean).map((seg,i) => <path key={i} d={'M'+seg}/>)}
+      {d.split(' M').map((seg,i) => <path key={i} d={i===0?seg:'M'+seg}/>)}
     </svg>
+  );
+}
+
+// ── Custom Select ─────────────────────────────────────────────
+function Select({value, onChange, options}) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState(null);
+  const ref = useRef(null);
+  const selected = options.find(o => String(o.value)===String(value));
+
+  const openMenu = () => {
+    const r = ref.current.getBoundingClientRect();
+    const dropH = Math.min(options.length*44+8, 240);
+    const top = r.bottom+4+dropH > window.innerHeight ? r.top-dropH-4 : r.bottom+4;
+    setPos({top, left:r.left, width:r.width});
+    setOpen(true);
+  };
+
+  return (
+    <>
+      <div ref={ref} onClick={openMenu} style={{display:'flex',alignItems:'center',justifyContent:'space-between',background:'var(--s2)',border:`1px solid ${open?'var(--gold)':'var(--brd)'}`,borderRadius:10,padding:'10px 13px',cursor:'pointer',userSelect:'none',transition:'border-color .15s'}}>
+        <span style={{display:'flex',alignItems:'center',gap:8,fontSize:14,color:selected?'var(--ivory)':'#555'}}>
+          {selected?.icon && <Ico n={selected.icon} sz={15} c="var(--dim)"/>}
+          {selected?.colorDot && <div style={{width:10,height:10,borderRadius:3,background:selected.colorDot,flexShrink:0}}/>}
+          {selected?.label||'—'}
+        </span>
+        <Ico n="chevron-down" sz={14} c="var(--dim)"/>
+      </div>
+      {open && pos && ReactDOM.createPortal(
+        <div style={{position:'fixed',inset:0,zIndex:500}} onClick={()=>setOpen(false)}>
+          <div style={{position:'fixed',top:pos.top,left:pos.left,width:pos.width,background:'var(--s1)',border:'1px solid var(--brd)',borderRadius:10,overflow:'hidden',boxShadow:'0 12px 32px rgba(0,0,0,.7)',maxHeight:240,overflowY:'auto',zIndex:501}} onClick={e=>e.stopPropagation()}>
+            {options.map(o=>{
+              const active=String(value)===String(o.value);
+              return (
+                <div key={o.value} onClick={()=>{onChange(o.value);setOpen(false);}} style={{padding:'11px 14px',display:'flex',alignItems:'center',gap:10,cursor:'pointer',background:active?'var(--s2)':'transparent',color:active?'var(--gold)':'var(--ivory)',borderBottom:'1px solid var(--brd)',fontSize:13,fontWeight:active?600:400}}>
+                  {o.icon && <Ico n={o.icon} sz={15} c={active?'var(--gold)':'var(--dim)'}/>}
+                  {o.colorDot && <div style={{width:10,height:10,borderRadius:3,background:o.colorDot,flexShrink:0}}/>}
+                  {o.label}
+                </div>
+              );
+            })}
+          </div>
+        </div>,
+        document.body
+      )}
+    </>
+  );
+}
+
+// ── Date Input ────────────────────────────────────────────────
+function DateInput({value, onChange, label}) {
+  return (
+    <div>
+      {label && <div className="inp-label">{label}</div>}
+      <div style={{position:'relative'}}>
+        <div style={{position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',pointerEvents:'none',zIndex:1,display:'flex',alignItems:'center'}}>
+          <Ico n="calendar" sz={15} c="var(--dim)"/>
+        </div>
+        <input type="date" value={value} onChange={e=>onChange(e.target.value)} style={{paddingLeft:38}}/>
+      </div>
+    </div>
   );
 }
 
@@ -566,7 +643,7 @@ function Dashboard({data, month, year, onOpen, loading}) {
             return (
               <div key={b.id} style={{marginBottom:12}}>
                 <div style={{display:'flex',justifyContent:'space-between',marginBottom:5}}>
-                  <span style={{fontSize:13}}>{CAT_EMOJI[cat.icon]||'🏷️'} {cat.name}</span>
+                  <span style={{fontSize:13,display:'flex',alignItems:'center',gap:6}}><Ico n={cat.icon||'tag'} sz={14} c={cat.color||'var(--dim)'}/> {cat.name}</span>
                   <span style={{fontSize:12,color:over?'var(--red)':'var(--dim)'}}>{fmtCZK(spent)} / {fmtCZK(b.amount)}</span>
                 </div>
                 <div className="prog-track">
@@ -588,8 +665,8 @@ function Dashboard({data, month, year, onOpen, loading}) {
           const cat = getCat(t.categoryId);
           return (
             <div key={t.id} className="tx-row">
-              <div className="tx-icon" style={{background:`${cat.color||'#333'}22`}}>
-                <span style={{fontSize:16}}>{CAT_EMOJI[cat.icon]||'🏷️'}</span>
+              <div className="tx-icon" style={{background:`${cat.color||'#888'}22`}}>
+                <Ico n={cat.icon||'tag'} sz={16} c={cat.color||'var(--dim)'}/>
               </div>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontSize:13,fontWeight:500,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{t.note||cat.name}</div>
@@ -665,8 +742,8 @@ function Transactions({data, month, year, onMonthChange, onOpen, loading}) {
               const cat = getCat(t.categoryId);
               return (
                 <div key={t.id} className="tx-row" onClick={()=>onOpen('editTx',t)} style={{cursor:'pointer'}}>
-                  <div className="tx-icon" style={{background:`${cat.color||'#333'}22`}}>
-                    <span style={{fontSize:16}}>{CAT_EMOJI[cat.icon]||'🏷️'}</span>
+                  <div className="tx-icon" style={{background:`${cat.color||'#888'}22`}}>
+                    <Ico n={cat.icon||'tag'} sz={16} c={cat.color||'var(--dim)'}/>
                   </div>
                   <div style={{flex:1,minWidth:0}}>
                     <div style={{fontSize:13,fontWeight:500,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{t.note||cat.name}</div>
@@ -715,8 +792,8 @@ function Budgets({data, month, year, onOpen, loading}) {
           <div key={b.id} className="card" style={{marginBottom:10,cursor:'pointer',borderColor:over?'rgba(229,57,53,.3)':'var(--brd)'}}
                onClick={()=>onOpen('editBudget',b)}>
             <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}>
-              <div style={{width:40,height:40,borderRadius:10,background:`${cat.color||'#333'}22`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}}>
-                {CAT_EMOJI[cat.icon]||'🏷️'}
+              <div style={{width:40,height:40,borderRadius:10,background:`${cat.color||'#888'}22`,display:'flex',alignItems:'center',justifyContent:'center'}}>
+                <Ico n={cat.icon||'tag'} sz={20} c={cat.color||'var(--dim)'}/>
               </div>
               <div style={{flex:1}}>
                 <div style={{fontSize:14,fontWeight:600}}>{cat.name}</div>
@@ -765,8 +842,8 @@ function Goals({data, onOpen, loading}) {
         return (
           <div key={g.id} className="goal-card" style={{marginBottom:12,borderColor:done?'rgba(34,197,94,.3)':g.color?`${g.color}33`:'var(--brd)'}}>
             <div style={{display:'flex',alignItems:'flex-start',gap:12,marginBottom:14}}>
-              <div style={{width:44,height:44,borderRadius:12,background:`${g.color||'var(--gold)'}22`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,flexShrink:0}}>
-                {CAT_EMOJI[g.icon]||'🎯'}
+              <div style={{width:44,height:44,borderRadius:12,background:`${g.color||'var(--gold)'}22`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                <Ico n={g.icon||'target'} sz={22} c={g.color||'var(--gold)'}/>
               </div>
               <div style={{flex:1}}>
                 <div style={{fontSize:15,fontWeight:600}}>{g.name}</div>
@@ -948,8 +1025,8 @@ function Settings({data, onOpen, onRefresh, onUpdate}) {
         </div>
         {accounts.map(a => (
           <div key={a.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 0',borderBottom:'1px solid var(--brd)',cursor:'pointer'}} onClick={()=>onOpen('editAccount',a)}>
-            <div style={{width:36,height:36,borderRadius:10,background:`${a.color||'#2563EB'}22`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18}}>
-              {CAT_EMOJI[a.icon]||'🏦'}
+            <div style={{width:36,height:36,borderRadius:10,background:`${a.color||'#2563EB'}22`,display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <Ico n={a.icon||'bank'} sz={18} c={a.color||'var(--blue)'}/>
             </div>
             <div style={{flex:1}}>
               <div style={{fontSize:13,fontWeight:500}}>{a.name}</div>
@@ -971,8 +1048,8 @@ function Settings({data, onOpen, onRefresh, onUpdate}) {
         </div>
         <div className="scroll-row">
           {categories.map(c => (
-            <div key={c.id} className="chip active" style={{borderColor:`${c.color}55`,cursor:'pointer'}} onClick={()=>onOpen('editCategory',c)}>
-              {CAT_EMOJI[c.icon]||'🏷️'} {c.name}
+            <div key={c.id} className="chip active" style={{borderColor:`${c.color}55`,cursor:'pointer',display:'flex',alignItems:'center',gap:6}} onClick={()=>onOpen('editCategory',c)}>
+              <Ico n={c.icon||'tag'} sz={13} c={c.color||'var(--dim)'}/> {c.name}
             </div>
           ))}
         </div>
@@ -1076,8 +1153,8 @@ function TxModal({tx, data, onSave, onClose}) {
         {/* Categories */}
         <div className="scroll-row" style={{marginBottom:12}}>
           {filteredCats.map(c=>(
-            <button key={c.id} className={`chip${catId===c.id?' active':''}`} style={catId===c.id?{borderColor:c.color,color:c.color,background:`${c.color}22`}:{}} onClick={()=>setCatId(c.id)}>
-              {CAT_EMOJI[c.icon]||'🏷️'} {c.name}
+            <button key={c.id} className={`chip${catId===c.id?' active':''}`} style={{...(catId===c.id?{borderColor:c.color,color:c.color,background:`${c.color}22`}:{}),display:'inline-flex',alignItems:'center',gap:6}} onClick={()=>setCatId(c.id)}>
+              <Ico n={c.icon||'tag'} sz={13} c={catId===c.id?c.color:'var(--dim)'}/> {c.name}
             </button>
           ))}
         </div>
@@ -1086,14 +1163,9 @@ function TxModal({tx, data, onSave, onClose}) {
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:8}}>
           <div>
             <div className="inp-label">Účet</div>
-            <select value={accId} onChange={e=>setAccId(e.target.value)}>
-              {accounts.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
-            </select>
+            <Select value={accId} onChange={setAccId} options={accounts.map(a=>({value:a.id,label:a.name,icon:a.icon||'bank'}))}/>
           </div>
-          <div>
-            <div className="inp-label">Datum</div>
-            <input type="date" value={date} onChange={e=>setDate(e.target.value)}/>
-          </div>
+          <DateInput value={date} onChange={setDate} label="Datum"/>
         </div>
 
         {/* Note */}
@@ -1146,9 +1218,7 @@ function BudgetModal({budget, data, onSave, onClose}) {
         </div>
         <div className="inp-group">
           <div className="inp-label">Kategorie</div>
-          <select value={catId} onChange={e=>setCatId(e.target.value)}>
-            {expCats.map(c=><option key={c.id} value={c.id}>{CAT_EMOJI[c.icon]||''} {c.name}</option>)}
-          </select>
+          <Select value={catId} onChange={setCatId} options={expCats.map(c=>({value:c.id,label:c.name,icon:c.icon||'tag'}))}/>
         </div>
         <div className="inp-group">
           <div className="inp-label">Limit (Kč)</div>
@@ -1157,9 +1227,7 @@ function BudgetModal({budget, data, onSave, onClose}) {
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
           <div>
             <div className="inp-label">Měsíc</div>
-            <select value={month} onChange={e=>setMonth(Number(e.target.value))}>
-              {MONTHS_CS.map((m,i)=><option key={i} value={i+1}>{m}</option>)}
-            </select>
+            <Select value={month} onChange={v=>setMonth(Number(v))} options={MONTHS_CS.map((m,i)=>({value:i+1,label:m}))}/>
           </div>
           <div>
             <div className="inp-label">Rok</div>
@@ -1217,16 +1285,13 @@ function GoalModal({goal, onSave, onClose}) {
             <input type="number" value={current} onChange={e=>setCurrent(e.target.value)} placeholder="0"/>
           </div>
         </div>
-        <div className="inp-group">
-          <div className="inp-label">Deadline (volitelné)</div>
-          <input type="date" value={deadline} onChange={e=>setDeadline(e.target.value)}/>
-        </div>
-        <div className="inp-group">
+        <DateInput value={deadline} onChange={setDeadline} label="Deadline (volitelné)"/>
+        <div className="inp-group" style={{marginTop:14}}>
           <div className="inp-label">Ikona</div>
           <div className="scroll-row">
             {GOAL_ICONS.map(ic=>(
-              <button key={ic} style={{width:40,height:40,borderRadius:10,border:`2px solid ${icon===ic?color:'var(--brd)'}`,background:icon===ic?`${color}22`:'var(--s2)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',fontSize:18}} onClick={()=>setIcon(ic)}>
-                {CAT_EMOJI[ic]||'🎯'}
+              <button key={ic} style={{width:40,height:40,borderRadius:10,border:`2px solid ${icon===ic?color:'var(--brd)'}`,background:icon===ic?`${color}22`:'var(--s2)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}} onClick={()=>setIcon(ic)}>
+                <Ico n={ic} sz={18} c={icon===ic?color:'var(--dim)'}/>
               </button>
             ))}
           </div>
@@ -1321,12 +1386,7 @@ function AccountModal({account, onSave, onClose}) {
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
           <div>
             <div className="inp-label">Typ</div>
-            <select value={type} onChange={e=>setType(e.target.value)}>
-              <option value="bank">Bankovní</option>
-              <option value="savings">Spořicí</option>
-              <option value="cash">Hotovost</option>
-              <option value="investment">Investice</option>
-            </select>
+            <Select value={type} onChange={setType} options={[{value:'bank',label:'Bankovní',icon:'bank'},{value:'savings',label:'Spořicí',icon:'piggy-bank'},{value:'cash',label:'Hotovost',icon:'banknotes'},{value:'investment',label:'Investice',icon:'trending-up'}]}/>
           </div>
           <div>
             <div className="inp-label">Počáteční zůstatek</div>
@@ -1337,8 +1397,8 @@ function AccountModal({account, onSave, onClose}) {
           <div className="inp-label">Ikona</div>
           <div style={{display:'flex',gap:8}}>
             {ACC_ICONS.map(ic=>(
-              <button key={ic} style={{width:40,height:40,borderRadius:10,border:`2px solid ${icon===ic?color:'var(--brd)'}`,background:icon===ic?`${color}22`:'var(--s2)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',fontSize:18}} onClick={()=>setIcon(ic)}>
-                {CAT_EMOJI[ic]||'🏦'}
+              <button key={ic} style={{width:40,height:40,borderRadius:10,border:`2px solid ${icon===ic?color:'var(--brd)'}`,background:icon===ic?`${color}22`:'var(--s2)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}} onClick={()=>setIcon(ic)}>
+                <Ico n={ic} sz={18} c={icon===ic?color:'var(--dim)'}/>
               </button>
             ))}
           </div>
@@ -1360,7 +1420,7 @@ function AccountModal({account, onSave, onClose}) {
 }
 
 // ── Category Modal ────────────────────────────────────────────
-const CAT_ICON_OPTS = Object.keys(CAT_EMOJI);
+const CAT_ICON_OPTS = ['briefcase','shopping-cart','star','utensils','trending-up','home','car','heart','wallet','tag','bank','piggy-bank','banknotes','target','flag'];
 const CAT_COLORS = ['#D4A843','#22C55E','#E53935','#2563EB','#8B5CF6','#F59E0B','#EC4899','#A1A1AA','#EF4444'];
 
 function CategoryModal({category, onSave, onClose}) {
@@ -1391,18 +1451,14 @@ function CategoryModal({category, onSave, onClose}) {
         </div>
         <div className="inp-group">
           <div className="inp-label">Typ</div>
-          <select value={type} onChange={e=>setType(e.target.value)}>
-            <option value="expense">Výdaj</option>
-            <option value="income">Příjem</option>
-            <option value="both">Obojí</option>
-          </select>
+          <Select value={type} onChange={setType} options={[{value:'expense',label:'Výdaj',icon:'arrow-down'},{value:'income',label:'Příjem',icon:'arrow-up'},{value:'both',label:'Obojí',icon:'repeat'}]}/>
         </div>
         <div className="inp-group">
           <div className="inp-label">Ikona</div>
           <div className="scroll-row">
             {CAT_ICON_OPTS.map(ic=>(
-              <button key={ic} style={{width:40,height:40,borderRadius:10,border:`2px solid ${icon===ic?color:'var(--brd)'}`,background:icon===ic?`${color}22`:'var(--s2)',cursor:'pointer',fontSize:18,flexShrink:0}} onClick={()=>setIcon(ic)}>
-                {CAT_EMOJI[ic]}
+              <button key={ic} style={{width:40,height:40,borderRadius:10,border:`2px solid ${icon===ic?color:'var(--brd)'}`,background:icon===ic?`${color}22`:'var(--s2)',cursor:'pointer',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}} onClick={()=>setIcon(ic)}>
+                <Ico n={ic} sz={18} c={icon===ic?color:'var(--dim)'}/>
               </button>
             ))}
           </div>
@@ -1457,10 +1513,7 @@ function RecurringModal({recurring, data, onSave, onClose}) {
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
           <div>
             <div className="inp-label">Typ</div>
-            <select value={type} onChange={e=>setType(e.target.value)}>
-              <option value="expense">Výdaj</option>
-              <option value="income">Příjem</option>
-            </select>
+            <Select value={type} onChange={setType} options={[{value:'expense',label:'Výdaj',icon:'arrow-down'},{value:'income',label:'Příjem',icon:'arrow-up'}]}/>
           </div>
           <div>
             <div className="inp-label">Částka (Kč)</div>
@@ -1470,15 +1523,11 @@ function RecurringModal({recurring, data, onSave, onClose}) {
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
           <div>
             <div className="inp-label">Kategorie</div>
-            <select value={catId} onChange={e=>setCatId(e.target.value)}>
-              {categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            <Select value={catId} onChange={setCatId} options={categories.map(c=>({value:c.id,label:c.name,icon:c.icon||'tag'}))}/>
           </div>
           <div>
             <div className="inp-label">Účet</div>
-            <select value={accId} onChange={e=>setAccId(e.target.value)}>
-              {accounts.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
-            </select>
+            <Select value={accId} onChange={setAccId} options={accounts.map(a=>({value:a.id,label:a.name,icon:a.icon||'bank'}))}/>
           </div>
         </div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
